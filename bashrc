@@ -2456,65 +2456,6 @@ top(){
   command $top $@
 }
 
-
-### A bunch of old shell scripts that used to be in /root/bin
-### on a couple of OpenBSD boxes. Turned into functions.
-
-# m4mc - used to update sendmail.cf
-m4mc(){
-    local cfdir=/etc/mail
-    local mcfile=$cfdir/$(hostname -s).mc
-    local cffile=$cfdir/sendmail.cf
-    if [ -f $mcfile ] ; then
-        echo "Creating new cf file ($cffile) from $mcfile"
-        sudo sh -c "cd $cfdir ; m4 $mcfile > $cffile"
-        ls -l $cffile
-    else
-        echo "mc file doesn't exist: $mcfile"
-        return 1
-    fi
-} # end of m4mc()
-
-viregex(){
-  local _configfile=/etc/mail/milter-regex.conf
-  sudoeditor $_configfile || return
-  if sudo milter-regex -d -t -c $_configfile ; then
-    echo "Config seems to be OK, restarting daemon"
-    sudo service milter-regex restart
-  else
-    echo "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-    echo "Problem with milter-regex config file? Please check it over"
-    echo "$_configfile"
-    echo "Also see /var/log/messages for details"
-    echo ""
-    echo "Worth noting, for example, that you can't escape slashes. Instead, use a different regex delimiter"
-    echo "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-  fi
-}
-
-vigreylist(){
-  sudoeditor /etc/mail/greylist.conf && sudo service milter-greylist restart && echo && echo "Tailing log file"  && sudo tail -f /var/log/maillog | grep greylist
-}
-
-viaccess(){
-  local mapfile=/etc/mail/access
-  sudoeditor $mapfile && sudo makemap -v hash $mapfile <$mapfile > /dev/null
-  ls -l $mapfile*
-}
-
-vivirt(){
-  local mapfile=/etc/mail/virtusertable
-  sudoeditor $mapfile && echo "Updating map" && sudo makemap -v hash $mapfile < $mapfile > /dev/null
-}
-
-vialiases(){
-  sudoeditor /etc/mail/aliases && echo "Updating map" && sudo newaliases
-}
-
-# End of root/sudo specific functions
-
-
-
 ### Functions related to the editing, fetching, updating
 ### etc of .bashrc
 ### Some of these are also used as general supporting functions
